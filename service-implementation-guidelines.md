@@ -2,6 +2,8 @@
 
 The xenon service model enables lightweight services that can number in the millions, and handle very large message loads. It is important however to follow certain guidelines to avoid excessive CPU usage or wasting memory. In addition, serious correctness errors will occur if the developer side steps the service lifecycle and state management model.
 
+Please make sure to review the Example Service Tutorial and its pre-requisites, including the testing tutorial.
+
 ## Code Re-Use 
 
 Xenon is not an object oriented model. Its a message passing, agent model that promotes re-use through service composition and stateless utility classes. Since its default implementation is java, it does rely on some very shallow inheritance but any heavy inheritance beyond the service base classes *should be avoided*.
@@ -17,6 +19,15 @@ Xenon services should look similar, and "flat". Each service should have handler
 There is a cost to patching / querying services so avoid tiny patches or queries across the entire index or node group. Think scale: If you have to send N messages to achieve an end goal, and each message is a index update or query, it will start having an impact in performance.
 
 Always start with protocol design and interaction diagrams, and iterate as you develop services.
+
+### Asynchronous only
+
+Please review the asynchronous coordination tutorials and **avoid blocking/synchronous code** in xenon services at all costs:
+
+ * [Deferred Result Tutorial](./DeferredResult-Tutorial)
+ * [Coordinating async ops](./Coordinating-Async-Operations-(and-avoiding-callback-hell))
+
+Avoid creating and managing per service instance thread pools. Xenon services should be 100% asynchronous and should never require their own threads. If you have no choice, create a stateless service with its own, fixed size thread pool, and use messaging to have it do work that is blocking. Use the ServiceHost.allocateExecutor() method to allocate a custom thread pool.
 
 ## State Management
 
@@ -43,7 +54,3 @@ Avoid setting a large response body in a service handlers. If a service handles 
 A service with ServiceOption.PERIODIC_MAINTENANCE will incur a runtime cost, every time maintenance runs. Be careful with the maintenance interval and use the Service.setMaintenanceIntervalMicros method to set the interval for your service, to the minimum required. Otherwise each service instance will be called on the default host interval which is 1 second. With millions of services, this can cause massive CPU load.
 
 Periodic maintenance currently prevents a service from being paused to disk, so it has serious memory implications
-
-### Custom thread pools
-
-Avoid creating and managing per service instance thread pools. Xenon services should be 100% asynchronous and should never require their own threads. If you have no choice, create a stateless service with its own, fixed size thread pool, and use messaging to have it do work that is blocking. Use the ServiceHost.allocateExecutor() method to allocate a custom thread pool.
