@@ -104,6 +104,11 @@ public static class QuerySpecification {
              * Groups results using the {@link QuerySpecification#groupByTerms}
              */
             GROUP_BY
+
+            /**
+             * Query will return latest versions of documents before {@link QuerySpecification#timeSnapshotBoundaryMicros}
+             */
+            TIME_SNAPSHOT
         }
 
         public enum SortOrder {
@@ -135,7 +140,12 @@ public static class QuerySpecification {
          */
         public Long expectedResultCount;
         public EnumSet<QueryOption> options = EnumSet.noneOf(QueryOption.class);
-        public ServiceOption targetIndex;
+
+        /**
+         * Used with {@link QueryOption#TIME_SNAPSHOT}
+         */
+        @Since(ReleaseConstants.RELEASE_VERSION_1_3_6)
+        public Long timeSnapshotBoundaryMicros;
 }
 
 ```
@@ -205,6 +215,7 @@ either created after the query was started, or, is the latest version
 * SORT: will sort the results based on querySpec.sortOrder and
 querySpec.sortTerm. More sort fields can be provided using `additionalSortTerms`
 and `additionalGroupSortTerms`.
+* TIME_SNAPSHOT: will return matching documents that are latest as of provided querySpec.timeSnapshotBoundaryMicros.
 
 In the Java Universe, this would be written as follows:
 
