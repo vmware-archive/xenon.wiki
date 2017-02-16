@@ -1,6 +1,7 @@
 # Overview
 
-The service host management service exposes a REST api to manage the lifecycle of the service host, perform maintenance actions and retrieve detailed status.
+The service host management service exposes a REST api to manage the lifecycle of the service host, perform maintenance actions and retrieve detailed status.  
+This service API also takes PATCH requests to perform various management related operations such as configuring operation tracing request, backup/restore lucene indexes, and scheduling peer synchronization.
 
 # REST Api
 
@@ -221,3 +222,57 @@ GET /core/management/stats
 .....
 }
 ```
+
+# Lucene Backup/Restore
+
+Xenon is backed by lucene, and this API provides backup/restore snapshot of lucene index files.
+
+## Backup
+
+Send a PATCH `BackupRequest` request to `/core/management`.  
+In the request body, `kind` and `destination` are required.
+
+`BackupRequest`:
+- `kind`:
+  specify `com:vmware:xenon:services:common:ServiceHostManagementService:BackupRequest`
+- `destination`:
+  URI that accept PUT request from target xenon host.
+  The PUT request contains zip file of lucene indexes.
+
+
+Sample:
+
+```shell
+> curl -X PATCH -H "Content-Type: application/json" -d '
+{
+  "kind": "com:vmware:xenon:services:common:ServiceHostManagementService:BackupRequest",
+  "destination": "http://localhost:8000/myservice"
+}
+' http://localhost:8000/core/management
+```
+
+In this example command, _myservice_ will receive a PUT request which contains a zip file of lucene indexes.  
+e.g.: see [`MinimalFileStore.java`](https://github.com/vmware/xenon/blob/master/xenon-common/src/test/java/com/vmware/xenon/services/common/MinimalTestService.java)
+
+
+## Restore
+
+Send a PATCH `RestoreRequest` request to `/core/management`.  
+After restore has performed, it is required to **restart** the target xenon host.
+
+`RestoreRequest`:
+- `kind`:
+  specify `com:vmware:xenon:services:common:ServiceHostManagementService:RestoreRequest`
+- `destination`:
+  URI that accept GET request from target xenon host, and return a zip file contents of lucene indexes.
+
+```shell
+> curl -X PATCH -H "Content-Type: application/json" -d '
+{
+  "kind": "com:vmware:xenon:services:common:ServiceHostManagementService:RestoreRequest",
+  "destination": "http://localhost:8000/myservice"
+}
+' http://localhost:8000/core/management
+```
+
+In this example command, _myservice_ will receive a GET request and expected to return a zip file of lucene indexes.

@@ -64,3 +64,12 @@ Subscribe to a service, then manually replicate to a service associated with the
 - high traffic contents oriented website such as blogs
 
 ----
+
+## Lucene index files Backup/Restore
+
+### Scenario
+Xenon provides API to backup/restore lucene index files from xenon service rather than logging in to the xenon host and copying files.
+
+### How to
+see [[HostManagementService]]
+
