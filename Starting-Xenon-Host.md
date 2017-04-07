@@ -173,6 +173,7 @@ Following example starts one host, on port 8000.
 java \
   -jar xenon-host/target/xenon-host-*-SNAPSHOT-jar-with-dependencies.jar \
   --port=8000 \
+  --adminPassword=changeme \
   --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001
 ```
 At a different terminal, start a second host, on a different port, making sure you supply the proper port in the `--peerNodes` argument:
@@ -180,6 +181,7 @@ At a different terminal, start a second host, on a different port, making sure y
 java \
   -jar xenon-host/target/xenon-host-*-SNAPSHOT-jar-with-dependencies.jar \
   --port=8001 \
+  --adminPassword=changeme \
   --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001
 ```
 Notice we started the second host with `--port=8001`
@@ -211,6 +213,7 @@ java \
   -jar xenon-host/target/xenon-host-*-with-dependencies.jar \
   --peerNodes=https://127.0.0.1:8000,https://127.0.0.1:8001 \
   --port=-1 --securePort=8000 \
+  --adminPassword=changeme \
   --keyFile=./xenon-common/src/test/resources/ssl/server.pem \
   --certificateFile=./xenon-common/src/test/resources/ssl/server.crt
 ```
@@ -225,18 +228,21 @@ java -Dxenon.NodeState.membershipQuorum=3 \
      -cp xenon-host/target/xenon-host-0.8.0-SNAPSHOT-jar-with-dependencies.jar \
      com.vmware.xenon.services.common.ExampleServiceHost \
      --sandbox=/data/xenon --port=8000 \
+     --adminPassword=changeme \
      --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001,http://127.0.0.1:8002 --id=hostAtPort8000 
 
 java -Dxenon.NodeState.membershipQuorum=3 \
      -cp xenon-host/target/xenon-host-0.8.0-SNAPSHOT-jar-with-dependencies.jar \
      com.vmware.xenon.services.common.ExampleServiceHost \
      --sandbox=/data/xenon --port=8001 \
+     --adminPassword=changeme \
      --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001,http://127.0.0.1:8002 --id=hostAtPort8001
 
 java -Dxenon.NodeState.membershipQuorum=3 \
      -cp xenon-host/target/xenon-host-0.8.0-SNAPSHOT-jar-with-dependencies.jar \
      com.vmware.xenon.services.common.ExampleServiceHost \
      --sandbox=/data/xenon --port=8002 \
+     --adminPassword=changeme \
      --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001,http://127.0.0.1:8002 --id=hostAtPort8002
 ```
 

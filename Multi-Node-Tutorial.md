@@ -27,6 +27,7 @@ The above should have produced a host jar that we can now start in the terminal.
 java \
   -jar xenon-host/target/xenon-host-*-SNAPSHOT-jar-with-dependencies.jar \
   --port=8000 \
+  --adminPassword=changeme \
   --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001
 ```
 At a different terminal, start a second host, on a different port, making sure you supply the proper port in the peerNodes argument:
@@ -34,6 +35,7 @@ At a different terminal, start a second host, on a different port, making sure y
 java \
   -jar xenon-host/target/xenon-host-*-SNAPSHOT-jar-with-dependencies.jar \
   --port=8001 \
+  --adminPassword=changeme \
   --peerNodes=http://127.0.0.1:8000,http://127.0.0.1:8001
 ```
 Notice we started the second host with --port=8001
