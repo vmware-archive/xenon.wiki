@@ -4,9 +4,20 @@ A Xenon service instance consumes a small amount of memory to keep track of runt
 
 In order to make Xenon be disk-bound only, not memory bound, a on demand pause/resume exists, which periodically calculates service host memory use, and persists runtime service context on a dedicated "blob" index. The service runtime context is removed completely.
 
+# Requirement
+
+In order to pause/resume services, the service needs to be `ON_DEMAND_LOAD`(ODL) service.
+
+## Service Guideline
+
+- Frequently used, low latency services should NOT be ODL. They should be in memory, indexed or not indexed. However, they can only exist as many as memory allows.
+- Most document backend services and ALL tasks should be ODL
+- ODL services with subscriptions or stats will be PAUSED, so their stats and subscriptions will not be lost
+
+
 # Pause
 
-ServiceHost runs periodic maintenance and uses the setServiceRelativeMemoryLimit() API to determine the upper bound on its own memory use. The default bound is 50% of total JVM memory.
+ServiceHost runs periodic maintenance and uses the `setServiceRelativeMemoryLimit(ServiceHost.ROOT_PATH)` API to determine the upper bound on its own memory use. The default bound is 50% of total JVM memory.
 During maintenance the host does the following
  * Computes the total size, in MB of memory utilized by caching, operation queues, and per service runtime context. Some defaults are used to estimate memory cost, based on numbers derived from memory analysis tools
  * Retrieves the LOW_WATERMARK memory limit assigned to self (set by default or the user through setServiceRelativeMemoryLimitMB
@@ -16,8 +27,8 @@ During maintenance the host does the following
 To pause a service, the following criteria have to be met:
 
  * The service has not seen any updates in the past few maintenance intervals, thus deemed inactive
- * The service is in AVAILABLE stage
- * The service has the PERSISTENCE option set
+ * The service is in `AVAILABLE` stage
+ * The service has the `ON_DEMAND_LOAD` option set
 
 An eligible service will then be:
  * removed from the active dispatching map

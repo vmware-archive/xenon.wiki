@@ -36,7 +36,8 @@ Avoid creating and managing per service instance thread pools. Xenon services sh
 
 ### Class instance fields
 Avoid instance fields in the service class implementation. A service class should be 100% code (handlers).
-Persisted services, extending **StatefulService** in particular will not function correctly if the code relies on state outside the state PODO. Any instance variables will be lost if the service is paused to disk, or if the host restarts. In addition, if the service is replicated, any class instance fields will **not** be replicated across nodes. 
+Persisted services, extending **StatefulService** in particular will not function correctly if the code relies on state outside the state PODO. Any instance variables will be lost if the service is paused to disk, or if the host restarts. Also, it will lead to concurrency/threading issues. In addition, if the service is replicated, any class instance fields will **NOT** be replicated across nodes. 
+Xenon **does** cache the service state in memory, and keeps it there. Therefore,o it is the same as in-memory variable, but with atomic guarantees on updates.
 
 ### Nested Collection fields
 

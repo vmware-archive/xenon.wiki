@@ -1,7 +1,7 @@
 # Overview
 
 One of the key xenon requirement is to not be memory limited. This means that you can have more services / documents than available heap, per host. The runtime achieves this through two independent mechanisms:
- * Memory pressure and grooming - Every service host periodically computes available memory, using hints provided by the user (the memory threshold setter methods on ServiceHost), and pauses services to disk. Service state is already kept on the index, but the service itself has a small foot print (~400 bytes) so we eliminate that as well by pausing the service context (see [service pause / resume](./servicePauseResume)
+ * Memory pressure and grooming - Every service host periodically computes available memory, using hints provided by the user (the memory threshold setter methods on ServiceHost), and pauses services to disk(`ON_DEMAND_LOAD` service). Service state is already kept on the index, but the service itself has a small foot print (~400 bytes) so we eliminate that as well by pausing the service context (see [service pause / resume](./servicePauseResume)
  * On demand load - A service author can toggle **ServiceOption.ON_DEMAND_LOAD** to let the runtime know that this service instance should not be restarted on host restart, and, it should be automatically stopped when its idle.
 
 ## Service Pause / Resume
