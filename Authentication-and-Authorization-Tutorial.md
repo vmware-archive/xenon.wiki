@@ -654,7 +654,61 @@ AuthorizationSetupHelper.create()
     .setupRole();
 ```
 
-# 6.0 Commonly asked questions
+# 6.0 Using a custom auth context service
+
+In order to enforce authz, xenon creates an instance of an ```AuthorizationContext``` object and associates that with an ```Operation```. The responsibility of populating this object lies with ```AuthorizationContextService```. The default implementation of this service builds an ```AuthorizationContext``` instance purely based on the subject associated with the Operation.  Users of xenon can override this behavior and supply a custom implementaion of ```AuthorizationContextService```.
+
+```AuthorizationContextServiceHelper``` contains utility routines that can be used to help build such a service. The method ```AuthorizationContextServiceHelper.populateAuthContext()``` has the logic to build an ```AuthorizationContext``` based on the subject that is passed in to the ```Operation``` object. However it also exposes a hook via ```AuthServiceContext.userGroupsFilter```. A java BiFunction instance can be used to filter the list of ```UserGroupService``` instances that needs to be considered while building the ```AuthtorizationContext```.
+
+For example, this implementation of the ```AuthorizationContextService``` ignores all ```UserGroupService``` instances whose link has the term 'ignore'.
+
+```java
+public static class CustomAuthorizationContextService extends StatelessService {
+
+        public static final String SELF_LINK = "CustomAuthzService";
+
+        public CustomAuthorizationContextService() {
+            this.context = new AuthServiceContext(this, (op, userGroupLinks) -> {
+                // remove all userGroups that are marked 'ignore'
+                Iterator<String> iter = userGroupLinks.iterator();
+                while (iter.hasNext()) {
+                    String userGroupLink = iter.next();
+                    if (userGroupLink.contains("ignore")) {
+                        userGroupLinks.remove(userGroupLink);
+                    }
+                }
+                return userGroupLinks;
+            }, null);
+        }
+
+        private final AuthServiceContext context;
+
+        @Override
+        public boolean queueRequest(Operation op) {
+            return AuthorizationContextServiceHelper.queueRequest(op, this.context);
+        }
+
+        @Override
+        public void handleRequest(Operation op) {
+            if (op.getAction() == Action.DELETE && op.getUri().getPath().equals(getSelfLink())) {
+                super.handleRequest(op);
+                return;
+            }
+            AuthorizationContextServiceHelper.populateAuthContext(op, this.context);
+        }
+    }
+   ```
+
+Any implementation of the ```AuthorizationContextService``` needs to implement the ```queueRequest()``` and the ```handleRequest()``` methods.
+
+This service can be specified to be the auth context service to use as part of service host startup.
+
+```java
+host.setAuthorizationService(new CustomAuthorizationContextService());
+host.setAuthorizationEnabled(true);
+```
+
+# 7.0 Commonly asked questions
 
 ## Is it possible to have authentication without authorization?
 No: authentication and authorization go hand-in-hand. Note that you create users with full access to all services, as we did above.
@@ -665,7 +719,7 @@ No. See the examples above.
 ## How does authorization for helpers (like /stats) work?
 For a service like /foo, there are several helpers, like /foo/stats and /foo/config. These helper URIs have the same authorization policy as the base URI (/foo in this case). If a user can do a GET against /foo, they can also do a GET against /foot/stats.
 
-# 7.0 More Information
+# 8.0 More Information
 * [Authentication and Authorization Design](./Authentication-and-Authorization-Design)
 
 * This [presentation] (https://github.com/vmware/xenon/blob/master/contrib/docs/xenon-authz.pptx) gives an example of authz in action
